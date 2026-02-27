@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Case Study 2 - Conditional Probability</title>
+<style>
+:root{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --accent:#6366f1;
+  --soft:#ecfeff;
+  --border:#a5f3fc;
+  --danger:#ef4444;
+  --true:#16a34a;
+  --false:#f59e0b;
+  --healthy:#e5e7eb;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto;color:#1f2937}
+.wrapper{max-width:1200px;margin:40px auto;padding:20px}
+.visualizer{background:var(--card);border-radius:var(--radius);padding:28px;border:1px solid #e5e7eb;box-shadow:0 10px 40px rgba(0,0,0,0.05)}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.header h1{margin:0;font-size:20px}
+.stage{display:flex;gap:30px;align-items:stretch}
+.explanation{flex:1.3;background:var(--soft);border:1px solid var(--border);padding:22px;border-radius:var(--radius);line-height:1.7;height:520px;overflow-y:auto}
+.panel{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  height:520px;
+  min-height:0;
+  overflow:hidden; /* lock height exactly like content card */
+}
+.population{
+  flex:1;
+  display:grid;
+  grid-template-columns:repeat(25,1fr);
+  gap:4px;
+  margin-top:10px;
+  overflow:hidden; /* prevent overflow beyond panel */
+}
+.person{
+  width:100%;
+  padding-top:100%;
+  border-radius:4px;
+  background:var(--healthy);
+  transition:.3s ease;
+}
+.legend{display:flex;gap:14px;font-size:12px;margin-top:12px}
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:14px;height:14px;border-radius:3px}
+.result{margin-top:14px;font-weight:600;font-size:14px;line-height:1.6}
+.formula{margin-top:10px;padding:12px;border-radius:12px;background:#dcfce7;border:1px solid #bbf7d0;font-size:13px;line-height:1.4}
+.counter{font-size:13px;color:#475569;margin-top:8px}
+.highlight{animation:pulse 1s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.15)}}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+<div class="visualizer">
+
+<div class="header">
+<h1>Case Study 2</h1>
+</div>
+
+<div class="stage">
+
+<div class="explanation">
+
+<h2 style="margin-top:0">Conditional Probability - Disease Testing</h2>
+
+<p>
+Problem: A disease affects 1 in 1000 people. A test is 99% accurate (correctly identifies 99% of sick people and 99% of healthy people). If you test positive, what is the probability you actually have the disease?
+</p>
+
+<div style="background:#ecfeff;border:1px solid #a5f3fc;border-radius:14px;padding:16px;margin-top:12px;">
+<p style="margin-top:0;font-weight:600">Real-World Scenario:</p>
+<p style="margin-bottom:0">
+A patient receives a positive test result for a rare disease. Their doctor wants to know the actual probability they have the disease. This determines whether to start expensive treatment. The answer surprises most people.
+</p>
+</div>
+
+<h3 style="margin-top:20px">The Brute Force Approach: Simulate Population Testing</h3>
+
+<p>
+The brute force approach is to simulate a large population, mark who has the disease, run the test on everyone, and count results. This requires:
+</p>
+
+<ul style="padding-left:20px">
+<li>Create a simulated population of millions of people.</li>
+<li>Mark 0.1% as having the disease, 99.9% as healthy.</li>
+<li>Run the test on everyone with 99% accuracy.</li>
+<li>Filter for positive tests and count how many actually have the disease.</li>
+<li>Calculate the ratio.</li>
+</ul>
+
+<p style="margin-top:14px">
+The fundamental problem: This approach requires processing millions of data points, simulating test results, and doing complex filtering. It is slow, memory-intensive, and gives an approximate answer that depends on simulation size.
+</p>
+
+<h3 style="margin-top:22px">The Conditional Probability Approach: Use Bayes Theorem</h3>
+
+<p>
+Here is the mathematical insight using Bayes Theorem. We want P(Disease | Positive Test). The theorem states:
+</p>
+
+<p style="margin-top:14px">
+P(Disease | Positive) = P(Positive | Disease) * P(Disease) / P(Positive)
+</p>
+
+<ul style="padding-left:20px;margin-top:12px">
+<li>P(Positive | Disease) = 0.99 (test correctly identifies 99% of sick people)</li>
+<li>P(Disease) = 0.001 (1 in 1000 people have it)</li>
+<li>P(Positive) = P(Positive | Disease) * P(Disease) + P(Positive | Healthy) * P(Healthy)</li>
+<li>P(Positive) = 0.99 * 0.001 + 0.01 * 0.999 = 0.01098</li>
+</ul>
+
+<p style="margin-top:14px">
+Therefore: P(Disease | Positive) = (0.99 * 0.001) / 0.01098 = 0.0902 or about 9%
+</p>
+
+<p style="margin-top:14px">
+The counterintuitive result: Even with a 99% accurate test, a positive result only means about 9% chance of actually having the disease! This is because the disease is so rare that false positives vastly outnumber true positives in the population.
+</p>
+
+</div>
+
+<div class="panel">
+<div style="font-weight:600">Dynamic Probability Visualization (1000 People)</div>
+<div class="population" id="population"></div>
+
+<div class="legend">
+<span><div class="dot" style="background:#e5e7eb"></div>Healthy</span>
+<span><div class="dot" style="background:#ef4444"></div>Diseased</span>
+<span><div class="dot" style="background:#16a34a"></div>True Positive</span>
+<span><div class="dot" style="background:#f59e0b"></div>False Positive</span>
+</div>
+
+<div class="counter" id="counter"></div>
+<div class="result" id="result"></div>
+<div class="formula">Exact Bayes Result: 0.0902 (9.02%)</div>
+
+</div>
+
+</div>
+</div>
+</div>
+
+<script>
+const population=document.getElementById('population');
+const counter=document.getElementById('counter');
+const result=document.getElementById('result');
+
+function initPopulation(){
+  population.innerHTML='';
+  for(let i=0;i<1000;i++){
+    const d=document.createElement('div');
+    d.className='person';
+    population.appendChild(d);
+  }
+}
+
+function runVisualization(){
+  const people=document.querySelectorAll('.person');
+  people.forEach(p=>{
+    p.classList.remove('highlight');
+    p.style.background='#e5e7eb';
+  });
+
+  let truePos=0;
+  let falsePos=0;
+
+  setTimeout(()=>{
+    people[0].style.background='#ef4444';
+    people[0].classList.add('highlight');
+    counter.textContent='1 out of 1000 people has the disease (0.1%).';
+  },600);
+
+  setTimeout(()=>{
+    if(Math.random()<0.99){
+      people[0].style.background='#16a34a';
+      truePos=1;
+    }
+
+    for(let i=1;i<1000;i++){
+      if(Math.random()<0.01){
+        people[i].style.background='#f59e0b';
+        falsePos++;
+      }
+    }
+
+    counter.textContent=`True Positives: ${truePos} | False Positives: ${falsePos}`;
+  },2200);
+
+  setTimeout(()=>{
+    let total=truePos+falsePos;
+    let approx=truePos/total;
+    result.textContent=`Simulated P(Disease | Positive) ≈ ${approx.toFixed(4)}`;
+  },3800);
+}
+
+initPopulation();
+setInterval(runVisualization,6500);
+runVisualization();
+</script>
+
+</body>
+</html>
